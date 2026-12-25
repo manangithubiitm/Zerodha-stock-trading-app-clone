@@ -419,9 +419,27 @@ app.get('/holding/:symbol', authMiddleware, async(req, res) => {
         });
     }
 });
+// Start backend only after MongoDB connects
+async function startServer() {
+    try {
+        await mongoose.connect(uri);
 
-app.listen(PORT, () => {
-    console.log("App started");
-    mongoose.connect(uri);
-    console.log("DB connected");
-});
+        console.log("MongoDB connected successfully");
+
+        app.listen(PORT, "0.0.0.0", () => {
+            console.log(`App started on port ${PORT}`);
+        });
+
+    } catch (err) {
+        console.error("MongoDB connection failed:", err.message);
+        process.exit(1);
+    }
+}
+
+startServer();
+
+// app.listen(PORT, () => {
+//     console.log("App started");
+//     mongoose.connect(uri);
+//     console.log("DB connected");
+// });
